@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - "http://localhost:5500"
+                  - "http://127.0.0.1:5500"
+                  - "http://localhost:63342"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders: "*"
+                allowCredentials: true
+          routes:
+            # USER SERVICE - PUBLIC ROUTES
+            - id: user-service-public
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/users/register,/api/v1/users/login
+
+            # USER SERVICE - PROTECTED ROUTES
+            - id: user-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/users/**
+              filters:
+                - name: JwtAuthFilter
+
+            # MARKET DATA SERVICE
+            - id: market-data-service
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/v1/market/**
+              filters:
+                - name: JwtAuthFilter
+
+            # WEBSOCKET SERVICE
+            - id: market-websocket
+              uri: ws://localhost:8082
+              predicates:
+                - Path=/ws/**
+
+            # ORDER SERVICE
+            - id: order-service
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/v1/orders/**
+              filters:
+                - name: JwtAuthFilter
+
+            # PORTFOLIO SERVICE
+            - id: portfolio-service
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/v1/portfolio/**
+              filters:
+                - name: JwtAuthFilter
+
+            # AI SERVICE
+            - id: ai-service
+              uri: http://localhost:8085
+              predicates:
+                - Path=/api/v1/ai/**
+              filters:
+                - name: JwtAuthFilter
+
+server:
+  port: 8080
+
+jwt:
+  secret: "TradingAppJwtSecretKeyForDevelopmentOnly123456789"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

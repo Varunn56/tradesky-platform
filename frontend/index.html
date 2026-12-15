@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRADEX — Stock Trading Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<!-- Top Navbar -->
+<header class="navbar">
+  <div class="nav-left">
+    <div class="brand" id="logoBrandBtn" style="display:flex;align-items:center;cursor:pointer;user-select:none;flex-shrink:0;">
+      <img src="logo.png" alt="TradeSky" style="height:130px;max-width:500px;width:auto;object-fit:contain;display:block;" />
+    </div>
+    <div class="indices">
+      <div class="index-item">NIFTY 50: <strong id="niftyPrice">22,453.20</strong> <span id="niftyChange" class="up">(+0.42%)</span></div>
+      <div class="index-item">SENSEX: <strong id="sensexPrice">73,850.10</strong> <span id="sensexChange" class="up">(+0.38%)</span></div>
+    </div>
+  </div>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="market">Market</button>
+    <button class="tab-btn" data-tab="orders">Orders</button>
+    <button class="tab-btn" data-tab="portfolio">Portfolio</button>
+    <button class="tab-btn" data-tab="ai">AI Analyzer</button>
+    <button class="tab-btn" data-tab="funds">Funds</button>
+  </nav>
+
+  <div class="nav-right">
+    <div class="search-box-wrap">
+      <input type="text" id="globalSearch" class="search-input" placeholder="Search stocks, indices..." />
+      <button type="button" id="globalSearchBtn" class="search-btn" aria-label="Search stocks">🔍</button>
+      <div id="searchResultsDropdown" class="search-dropdown"></div>
+    </div>
+    <div class="funds-pill">Funds: <strong id="navFunds">₹1,42,500.00</strong></div>
+    <button id="authBtn" class="avatar-btn" title="Login / Account">VM</button>
+  </div>
+</header>
+
+<!-- Main Market View -->
+<main id="tab-market" class="workspace tab-content active">
+  <!-- Left: Watchlist -->
+  <aside class="card watchlist-panel">
+    <div class="card-header">
+      <h3>Watchlist (<span id="watchlistCount">4</span>/50)</h3>
+    </div>
+    <input type="text" id="watchlistSearch" class="search-input full" placeholder="Search watchlist..." />
+    <ul id="watchlistItems" class="watchlist"></ul>
+  </aside>
+
+  <!-- Center: Chart -->
+  <section class="card chart-panel">
+    <div class="stock-header">
+      <div>
+        <span id="stockTitle" class="stock-title">TATA CONSULTANCY SERVICES (TCS)</span>
+        <span class="muted">• NSE •</span>
+        <strong id="stockPrice" class="stock-price">₹4,182.40</strong>
+        <span id="stockChange" class="up">+₹51.20 (+1.24%)</span>
+        <button id="watchlistToggleBtn" type="button" title="Add/Remove Watchlist" style="margin-left:8px; cursor:pointer; border:1px solid #d1d5db; background:#fff; border-radius:6px; padding:2px 8px; font-weight:700;">+</button>
+      </div>
+      <span class="live-badge">● Live</span>
+    </div>
+
+    <div class="timeframe-bar">
+      <button class="tf-btn">1m</button>
+      <button class="tf-btn">5m</button>
+      <button class="tf-btn">15m</button>
+      <button class="tf-btn">1H</button>
+      <button class="tf-btn active">1D</button>
+      <button class="tf-btn">1W</button>
+      <button class="tf-btn">1M</button>
+    </div>
+
+    <div id="chartContainer" class="chart-box"></div>
+
+    <div class="ohlc-bar">
+      <span>Open: <strong id="ohlcOpen">4,135.00</strong></span>
+      <span>High: <strong id="ohlcHigh">4,195.00</strong></span>
+      <span>Low: <strong id="ohlcLow">4,125.10</strong></span>
+      <span>Prev. Close: <strong id="ohlcPrev">4,131.20</strong></span>
+      <span>Vol: <strong id="ohlcVol">1.82M</strong></span>
+    </div>
+  </section>
+
+  <!-- Right: Order Ticket + AI Risk -->
+  <aside class="right-col">
+    <!-- Order Panel -->
+    <div class="card order-panel">
+      <div class="side-toggle">
+        <button id="btnBuySide" class="side-btn buy active">BUY</button>
+        <button id="btnSellSide" class="side-btn sell">SELL</button>
+      </div>
+
+      <div class="product-toggle">
+        <button class="prod-btn" data-prod="MIS">Intraday (MIS)</button>
+        <button class="prod-btn active" data-prod="CNC">Longterm (CNC)</button>
+      </div>
+
+      <div class="form-group">
+        <label>Quantity</label>
+        <div class="qty-row">
+          <input type="number" id="orderQty" value="10" min="1" />
+          <button type="button" id="qtyMinus">-</button>
+          <button type="button" id="qtyPlus">+</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="label-row">
+          <label>Price (Limit)</label>
+          <div class="mini-toggle">
+            <span id="typeMarket">Market</span>
+            <span id="typeLimit" class="active">Limit</span>
+          </div>
+        </div>
+        <input type="number" id="orderPrice" value="4180.00" step="0.05" />
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" id="useStopLoss" checked /> Stop Loss
+        </label>
+        <input type="number" id="stopLossPrice" value="4150.00" step="0.05" />
+      </div>
+
+      <div class="margin-row">
+        <div>
+          <small class="muted">Margin required</small>
+          <div id="marginRequired"><strong>₹41,800.00</strong> (1x)</div>
+        </div>
+        <div class="text-right">
+          <small class="muted">Available</small>
+          <div id="availableFunds"><strong>₹1,42,500.00</strong></div>
+        </div>
+      </div>
+
+      <button id="placeOrderBtn" class="submit-btn buy">
+        BUY TCS<br /><small id="orderBtnSub">10 Qty @ ₹4,180.00</small>
+      </button>
+    </div>
+
+    <!-- AI Risk Analysis -->
+    <div class="card ai-panel">
+      <div class="ai-header">
+        <h4>✨ AI Risk Analysis (Ollama/LLM)</h4>
+        <button id="refreshAiBtn" class="link-btn">Analyze</button>
+      </div>
+      <div class="ai-row">
+        <span>Risk Level:</span>
+        <span id="aiRiskBadge" class="risk-badge moderate">Moderate Risk</span>
+      </div>
+      <div class="ai-row">
+        <span>Risk per Share:</span>
+        <strong id="aiRiskPerShare">₹30.00 (0.72%)</strong>
+      </div>
+      <div class="ai-row">
+        <span>Total Trade Risk:</span>
+        <strong id="aiTotalRisk">₹300.00</strong>
+      </div>
+      <p id="aiSummary" class="ai-text">
+        Price holds above 20-EMA on 15m. Stop-loss at ₹4,150.00 aligns with immediate support level.
+      </p>
+    </div>
+  </aside>
+</main>
+
+<!-- Secondary Tabs (Orders / Portfolio / AI / Funds) -->
+<main id="tab-orders" class="single-view tab-content">
+  <div class="card">
+    <div class="card-header">
+      <h3>Order History</h3>
+      <button id="reloadOrdersBtn" class="link-btn">Refresh</button>
+    </div>
+    <table class="data-table">
+      <thead>
+      <tr><th>Order ID</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>Status</th></tr>
+      </thead>
+      <tbody id="ordersTableBody">
+      <tr><td colspan="6" class="muted">No orders loaded yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<main id="tab-portfolio" class="single-view tab-content">
+  <div class="card">
+    <div class="card-header">
+      <h3>Holdings & Portfolio</h3>
+      <button id="reloadPortfolioBtn" class="link-btn">Refresh</button>
+    </div>
+    <table class="data-table">
+      <thead>
+      <tr><th>Symbol</th><th>Qty</th><th>Avg Price</th><th>LTP</th><th>P&L</th></tr>
+      </thead>
+      <tbody id="portfolioTableBody">
+      <tr><td colspan="5" class="muted">No holdings loaded yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<main id="tab-ai" class="single-view tab-content">
+  <div class="card">
+    <h3>AI Trade Analyzer (Ollama / LLM)</h3>
+    <p class="muted">Select any stock in Market tab and click "Analyze" to run risk analysis via <code>ai-service</code>.</p>
+    <pre id="aiRawOutput" class="code-box">Waiting for analysis...</pre>
+  </div>
+</main>
+
+<main id="tab-funds" class="single-view tab-content">
+  <div class="card">
+    <h3>Wallet & Funds</h3>
+    <p class="funds-big" id="walletBigBalance">₹1,42,500.00</p>
+    <div class="funds-actions">
+      <input type="number" id="depositAmount" placeholder="Enter amount (₹)" value="10000" />
+      <button id="addFundsBtn" class="submit-btn buy inline">Add Funds</button>
+    </div>
+  </div>
+</main>
+
+<!-- Login / Register Modal -->
+<div id="authModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="side-toggle">
+      <button id="tabLoginMode" class="side-btn buy active" type="button">Login</button>
+      <button id="tabRegisterMode" class="side-btn" type="button">Register</button>
+    </div>
+    <h3 id="authTitle">Login to TRADEX</h3>
+    <p class="muted">Connects to <code>api-gateway</code> (JWT Auth)</p>
+    <input type="text" id="regFirstName" placeholder="First Name" style="display:none;" />
+    <input type="text" id="regLastName" placeholder="Last Name" style="display:none;" />
+    <input type="email" id="loginEmail" placeholder="Email" />
+    <input type="password" id="loginPassword" placeholder="Password" />
+    <div class="modal-actions">
+      <button id="loginSubmitBtn" class="submit-btn buy">Login</button>
+      <button id="closeAuthBtn" class="link-btn">Continue in Demo Mode</button>
+    </div>
+    <small id="authError" class="down"></small>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
